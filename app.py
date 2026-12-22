@@ -23,7 +23,7 @@ def inicio():
 
 @app.route('/clientes')
 def form_get():
-    return render_template("formulario_get.html")
+    return render_template("clientes.html")
 
 
 
@@ -48,7 +48,7 @@ def resultado():
 
 @app.route('/productos')
 def form_post():
-    return render_template("formulario_post.html")
+    return render_template("productos.html")
     
 @app.route('/resultado_post', methods=['POST'])
 def resultado_post():
