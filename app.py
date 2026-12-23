@@ -1,77 +1,115 @@
-
 import os
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 from conexion import obtener_conexion
 
 app = Flask(__name__)
 
-# Configuración de la carpeta para guardar imágenes
-UPLOAD_FOLDER = os.path.join('static', 'uploads')
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+# Configuracion de la carpeta para guardar imagenes
+UPLOAD_FOLDER = os.path.join("static", "uploads")
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 # Crear la carpeta si no existe
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 #----------------
-# PÁGINA PRINCIPAL
+# PAGINA PRINCIPAL
 #----------------
 
-@app.route('/')
+@app.route("/")
 def inicio():
     return render_template("index.html")
 
 
 #----------------
-# MÓDULO CLIENTES
+# MODULO CLIENTES
 #----------------
 
-@app.route('/clientes')
-def form_get():
+@app.route("/clientes")
+def clientes():
     return render_template("clientes.html")
 
 
-@app.route('/resultado', methods=['GET'])
-def resultado():
-
-    nombre = request.args.get('nombre', 'No especificado')
-    fecha = request.args.get('fecha', 'No especificada')
-    estado_civil = request.args.get('estado_civil', 'No especificado')
-    foto = request.args.get('foto', 'Sin archivo seleccionado')
-
-    return render_template(
-        'resultado_get.html',
-        nombre=nombre,
-        fecha=fecha,
-        estado_civil=estado_civil,
-        foto=foto
+@app.route("/api/clientes", methods=["GET"])
+def api_listar_clientes():
+    conexion = obtener_conexion()
+    cursor = conexion.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, nombre, apellido, correo, telefono, direccion, fecha_registro "
+        "FROM clientes ORDER BY id DESC"
     )
+    filas = cursor.fetchall()
+    cursor.close()
+    conexion.close()
+    for fila in filas:
+        if fila.get("fecha_registro"):
+            fila["fecha_registro"] = fila["fecha_registro"].strftime("%Y-%m-%d %H:%M:%S")
+    return jsonify({"ok": True, "clientes": filas})
+
+
+@app.route("/api/clientes", methods=["POST"])
+def api_crear_cliente():
+    datos = request.get_json(silent=True)
+    if not datos:
+        return jsonify({"ok": False, "mensaje": "Se esperaba un cuerpo JSON."}), 400
+
+    campos = ["nombre", "apellido", "correo", "telefono", "direccion"]
+    cliente = {c: (datos.get(c) or "").strip() for c in campos}
+
+    obligatorios = ["nombre", "apellido", "correo"]
+    faltantes = [c for c in obligatorios if not cliente[c]]
+    if faltantes:
+        return jsonify({"ok": False, "mensaje": f"Faltan campos obligatorios: {', '.join(faltantes)}"}), 400
+
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute(
+            """
+            INSERT INTO clientes (nombre, apellido, correo, telefono, direccion)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (
+                cliente["nombre"],
+                cliente["apellido"],
+                cliente["correo"],
+                cliente["telefono"] or None,
+                cliente["direccion"] or None,
+            ),
+        )
+        conexion.commit()
+        nuevo_id = cursor.lastrowid
+        cursor.close()
+        conexion.close()
+        return jsonify({"ok": True, "mensaje": "Cliente registrado correctamente.", "id": nuevo_id}), 201
+    except Exception as e:
+        return jsonify({"ok": False, "mensaje": f"Error al guardar el cliente: {str(e)}"}), 500
 
 
 #----------------
-# MÓDULO PRODUCTOS
+# MODULO PRODUCTOS
 #----------------
 
-@app.route('/productos')
+@app.route("/productos")
 def form_post():
     return render_template("productos.html")
 
 
-@app.route('/resultado_post', methods=['POST'])
+@app.route("/resultado_post", methods=["POST"])
 def resultado_post():
 
     # Capturar los datos del formulario
-    nombre = request.form.get('nombre', '').strip()
-    descripcion = request.form.get('descripcion', '').strip()
-    precio = request.form.get('precio', '')
-    stock = request.form.get('stock', '')
-    categoria = request.form.get('categoria', '').strip()
+    nombre = request.form.get("nombre", "").strip()
+    descripcion = request.form.get("descripcion", "").strip()
+    precio = request.form.get("precio", "")
+    stock = request.form.get("stock", "")
+    categoria = request.form.get("categoria", "").strip()
 
     # Capturar la imagen del producto
-    archivo_imagen = request.files.get('imagen')
+    archivo_imagen = request.files.get("imagen")
 
     nombre_archivo = None
     ruta_guardado = None
@@ -81,8 +119,8 @@ def resultado_post():
     # Validar el nombre del producto
     if not nombre or len(nombre) > 120:
         return render_template(
-            'productos.html',
-            error="Ingrese un nombre válido para el producto."
+            "productos.html",
+            error="Ingrese un nombre valido para el producto."
         )
 
     # Validar precio, stock y longitud de los campos
@@ -106,7 +144,7 @@ def resultado_post():
     except (ValueError, InvalidOperation):
 
         return render_template(
-            'productos.html',
+            "productos.html",
             error="Verifique el precio, stock y los datos ingresados."
         )
 
@@ -124,27 +162,27 @@ def resultado_post():
             )[1].lower()
 
             extensiones_permitidas = {
-                '.jpg', '.jpeg', '.png', '.webp'
+                ".jpg", ".jpeg", ".png", ".webp"
             }
 
             if extension not in extensiones_permitidas:
 
                 return render_template(
-                    'productos.html',
-                    error="El formato de la imagen no está permitido."
+                    "productos.html",
+                    error="El formato de la imagen no esta permitido."
                 )
 
-            # Generar un nombre único para la imagen
+            # Generar un nombre unico para la imagen
             nombre_archivo = uuid4().hex + extension
 
             ruta_guardado = os.path.join(
-                app.config['UPLOAD_FOLDER'],
+                app.config["UPLOAD_FOLDER"],
                 nombre_archivo
             )
 
             archivo_imagen.save(ruta_guardado)
 
-        # Establecer conexión con MySQL
+        # Establecer conexion con MySQL
         conexion = obtener_conexion()
         cursor = conexion.cursor()
 
@@ -155,7 +193,7 @@ def resultado_post():
             VALUES (%s, %s, %s, %s, %s, %s)
         """
 
-        # Valores que se guardarán en la base de datos
+        # Valores que se guardaran en la base de datos
         valores = (
             nombre,
             descripcion or None,
@@ -173,7 +211,7 @@ def resultado_post():
 
     except Exception:
 
-        # Cancelar la operación si ocurre un error
+        # Cancelar la operacion si ocurre un error
         if conexion:
             conexion.rollback()
 
@@ -184,13 +222,13 @@ def resultado_post():
         app.logger.exception("Error al registrar producto")
 
         return render_template(
-            'productos.html',
+            "productos.html",
             error="No se pudo registrar el producto. Intente nuevamente."
         )
 
     finally:
 
-        # Cerrar el cursor y la conexión
+        # Cerrar el cursor y la conexion
         if cursor:
             cursor.close()
 
@@ -199,7 +237,7 @@ def resultado_post():
 
     # Mostrar mensaje de registro exitoso
     return render_template(
-        'productos.html',
+        "productos.html",
         mensaje="Producto registrado correctamente."
     )
 
@@ -208,5 +246,5 @@ def resultado_post():
 # EJECUTAR FLASK
 #----------------
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

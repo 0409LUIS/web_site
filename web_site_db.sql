@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Base de datos: `web_site_db`
 --
+CREATE DATABASE IF NOT EXISTS `web_site_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `web_site_db`;
 
 -- --------------------------------------------------------
 
@@ -36,6 +38,15 @@ CREATE TABLE `clientes` (
   `direccion` varchar(200) DEFAULT NULL,
   `fecha_registro` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `clientes`
+--
+
+INSERT INTO `clientes` (`id`, `nombre`, `apellido`, `correo`, `telefono`, `direccion`, `fecha_registro`) VALUES
+(1, 'María', 'Gómez', 'maria.gomez@example.com', '0991234567', 'Av. Principal 123, Quito', '2026-03-10 09:15:00'),
+(2, 'Juan', 'Pérez', 'juan.perez@example.com', '0987654321', 'Calle 10 y Av. Central, Guayaquil', '2026-03-12 14:30:00'),
+(3, 'Ana', 'Rodríguez', 'ana.rodriguez@example.com', '0971112233', 'Av. Amazonas 456, Cuenca', '2026-03-15 11:45:00');
 
 -- --------------------------------------------------------
 
@@ -79,7 +90,7 @@ ALTER TABLE `productos`
 -- AUTO_INCREMENT de la tabla `clientes`
 --
 ALTER TABLE `clientes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT de la tabla `productos`

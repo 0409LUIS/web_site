@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,6 @@
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
-    <!-- CABECERA Y MENÚ DE NAVEGACIÓN -->
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background-color: #2B388F;">
             <div class="container">
@@ -19,7 +18,7 @@
                 <div class="collapse navbar-collapse" id="menuPrincipal">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link active fw-semibold" href="/cientes">Clientes</a></li>
+                        <li class="nav-item"><a class="nav-link active fw-semibold" href="/clientes">Clientes</a></li>
                         <li class="nav-item"><a class="nav-link" href="/productos">Productos</a></li>
                     </ul>
                 </div>
@@ -27,9 +26,7 @@
         </nav>
     </header>
 
-    <!-- CUERPO PRINCIPAL -->
     <main class="container my-4 flex-grow-1">
-        <!-- BREADCRUMB -->
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm">
                 <li class="breadcrumb-item"><a href="/">Inicio</a></li>
@@ -37,72 +34,83 @@
             </ol>
         </nav>
 
-        <div class="row justify-content-center">
-            <div class="col-md-6">
+        <div class="row g-4">
+            <div class="col-lg-5">
                 <div class="card shadow-sm border-0 rounded-4">
                     <div class="card-header text-white text-center py-3 rounded-top-4" style="background-color: #2B388F;">
-                        <h4 class="mb-0 fw-bold">Formulario de Datos (GET)</h4>
+                        <h4 class="mb-0 fw-bold">Registro de Cliente</h4>
                     </div>
                     <div class="card-body p-4">
+                        <div id="alerta" class="alert d-none" role="alert"></div>
 
-                        <!-- FORMULARIO CON VALIDACIÓN BOOTSTRAP (needs-validation) -->
-                        <form action="/resultado" method="GET" class="needs-validation" novalidate>
-
-                            <!-- Nombre -->
+                        <form id="formCliente" class="needs-validation" novalidate>
                             <div class="mb-3">
-                                <label for="nombre" class="form-label fw-semibold">Nombre completo</label>
-                                <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Juan Pérez" required>
-                                <div class="valid-feedback">¡Correcto!</div>
-                                <div class="invalid-feedback">Por favor, ingresa tu nombre completo.</div>
+                                <label for="nombre" class="form-label fw-semibold">Nombre</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Juan" required>
+                                <div class="invalid-feedback">Ingresa el nombre.</div>
                             </div>
 
-                            <!-- Fecha -->
                             <div class="mb-3">
-                                <label for="fecha" class="form-label fw-semibold">Fecha</label>
-                                <input type="date" class="form-control" id="fecha" name="fecha" required>
-                                <div class="valid-feedback">Fecha válida.</div>
-                                <div class="invalid-feedback">Por favor, selecciona una fecha.</div>
+                                <label for="apellido" class="form-label fw-semibold">Apellido</label>
+                                <input type="text" class="form-control" id="apellido" name="apellido" placeholder="Ej. Pérez" required>
+                                <div class="invalid-feedback">Ingresa el apellido.</div>
                             </div>
 
-                            <!-- Estado Civil -->
                             <div class="mb-3">
-                                <label for="estado_civil" class="form-label fw-semibold">Estado Civil</label>
-                                <select class="form-select" id="estado_civil" name="estado_civil" required>
-                                    <option value="" selected disabled>Seleccione una opción...</option>
-                                    <option value="Soltero">Soltero</option>
-                                    <option value="Casado">Casado</option>
-                                    <option value="Divorciado">Divorciado</option>
-                                    <option value="Viudo">Viudo</option>
-                                    <option value="Unión libre">Unión libre</option>
-                                </select>
-                                <div class="valid-feedback">Opción seleccionada.</div>
-                                <div class="invalid-feedback">Debes elegir un estado civil.</div>
+                                <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+                                <input type="email" class="form-control" id="correo" name="correo" placeholder="cliente@correo.com" required>
+                                <div class="invalid-feedback">Ingresa un correo válido.</div>
                             </div>
 
-                            <!-- Foto -->
+                            <div class="mb-3">
+                                <label for="telefono" class="form-label fw-semibold">Teléfono</label>
+                                <input type="text" class="form-control" id="telefono" name="telefono" placeholder="Ej. 0999999999">
+                            </div>
+
                             <div class="mb-4">
-                                <label for="foto" class="form-label fw-semibold">Foto (Imagen)</label>
-                                <input class="form-control" type="file" id="foto" name="foto" accept="image/*" required>
-                                <div class="valid-feedback">Archivo seleccionado.</div>
-                                <div class="invalid-feedback">Por favor, selecciona una imagen.</div>
+                                <label for="direccion" class="form-label fw-semibold">Dirección</label>
+                                <input type="text" class="form-control" id="direccion" name="direccion" placeholder="Ej. Av. Principal 123">
                             </div>
 
-                            <!-- Botón de envío -->
                             <div class="d-grid">
                                 <button type="submit" class="btn text-white fw-bold py-2" style="background-color: #00A859;">
-                                    Enviar Datos (GET)
+                                    Guardar cliente
                                 </button>
                             </div>
-
                         </form>
+                    </div>
+                </div>
+            </div>
 
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white py-3 rounded-top-4 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold" style="color:#2B388F;">Clientes registrados</h5>
+                        <button id="btnRecargar" class="btn btn-sm btn-outline-secondary">Actualizar</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Teléfono</th>
+                                        <th>Dirección</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaClientes">
+                                    <tr><td colspan="5" class="text-center text-muted py-4">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- PIE DE PÁGINA -->
     <footer class="text-white text-center py-3 mt-auto" style="background-color: #2B388F;">
         <div class="container">
             <small>&copy; 2026 Desarrollo Web con Python, Flask y Bootstrap 5</small>
@@ -110,21 +118,92 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- SCRIPT OFICIAL DE VALIDACIÓN DE BOOTSTRAP -->
     <script>
-        (() => {
-            'use strict';
-            const forms = document.querySelectorAll('.needs-validation');
-            Array.from(forms).forEach(form => {
-                form.addEventListener('submit', event => {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
-                    form.classList.add('was-validated');
-                }, false);
-            });
-        })();
+        const form = document.getElementById('formCliente');
+        const alerta = document.getElementById('alerta');
+        const tabla = document.getElementById('tablaClientes');
+        const btnRecargar = document.getElementById('btnRecargar');
+
+        function mostrarAlerta(tipo, mensaje) {
+            alerta.className = `alert alert-${tipo}`;
+            alerta.textContent = mensaje;
+        }
+
+        function ocultarAlerta() {
+            alerta.className = 'alert d-none';
+            alerta.textContent = '';
+        }
+
+        function escapeHtml(texto) {
+            return String(texto ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        async function cargarClientes() {
+            tabla.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Cargando...</td></tr>';
+            try {
+                const resp = await fetch('/api/clientes');
+                const data = await resp.json();
+                if (!data.ok) throw new Error(data.mensaje || 'Error al cargar');
+                if (!data.clientes.length) {
+                    tabla.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No hay clientes registrados.</td></tr>';
+                    return;
+                }
+                tabla.innerHTML = data.clientes.map(c => `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${escapeHtml(c.nombre)} ${escapeHtml(c.apellido)}</td>
+                        <td>${escapeHtml(c.correo)}</td>
+                        <td>${escapeHtml(c.telefono || '-')}</td>
+                        <td>${escapeHtml(c.direccion || '-')}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tabla.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">No se pudieron cargar los clientes.</td></tr>`;
+            }
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            ocultarAlerta();
+
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const payload = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                correo: document.getElementById('correo').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                direccion: document.getElementById('direccion').value.trim()
+            };
+
+            try {
+                const resp = await fetch('/api/clientes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    mostrarAlerta('danger', data.mensaje || 'No se pudo guardar el cliente.');
+                    return;
+                }
+                mostrarAlerta('success', data.mensaje);
+                form.reset();
+                form.classList.remove('was-validated');
+                cargarClientes();
+            } catch (err) {
+                mostrarAlerta('danger', 'Error de conexión con el servidor.');
+            }
+        });
+
+        btnRecargar.addEventListener('click', cargarClientes);
+        cargarClientes();
     </script>
 </body>
 </html>
